@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_events"
-version = "0.1.2"
+version = "0.2.0"
 readme = "README.md"
 requires-python = ">=3.13"
 
@@ -25,12 +25,10 @@ cli_version = "1.11.0"
 
 # ── Feature Contract (auto-generated) ────────────────────────────────────────
 # Do not edit manually — re-run `splent feature:contract --write` to refresh.
-# Preserved across refreshes: description, category, tags, env, and
-# requires.features_manual (dependencies invisible to static analysis).
-[tool.splent.config]
-# Main-nav label. Empty keeps the default "Events".
-EVENTS_NAV_LABEL = ""
-
+# Preserved across refreshes: description, category, tags, env,
+# requires.features_manual (dependencies invisible to static analysis)
+# and provides.routes_manual (routes built from configuration at
+# registration time, which have no literal path to find in source).
 [tool.splent.contract]
 description = "Events (talks, workshops, competitions and ceremonies) with public list/detail and admin CRUD"
 archetype = "full"
@@ -47,8 +45,8 @@ translations = ["en", "es"]
 docker     = []
 
 [tool.splent.contract.requires]
-features = []
-env_vars = []
+features = ["media"]
+env_vars = ["EVENTS_NAV_LABEL"]
 signals  = []
 
 [tool.splent.contract.extensible]
@@ -57,3 +55,11 @@ templates = ["events/admin/form.html", "events/admin/list.html", "events/detail.
 models    = ["Event"]
 hooks     = ["layout.authenticated_sidebar"]
 routes    = false
+
+# ── Feature Contract (auto-generated) ────────────────────────────────────────
+# Do not edit manually — re-run `splent feature:contract --write` to refresh.
+# Preserved across refreshes: description, category, tags, env, and
+# requires.features_manual (dependencies invisible to static analysis).
+[tool.splent.config]
+# Main-nav label. Empty keeps the default "Events".
+EVENTS_NAV_LABEL = ""
