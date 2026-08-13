@@ -12,9 +12,7 @@ import os  # noqa: F401 — used when adding env vars below
 
 def inject_config(app):
     # Main-nav label for this feature. Empty keeps the default "Events".
-    app.config.setdefault(
-        "EVENTS_NAV_LABEL", os.getenv("EVENTS_NAV_LABEL", "").strip()
-    )
+    app.config.setdefault("EVENTS_NAV_LABEL", os.getenv("EVENTS_NAV_LABEL", "").strip())
     app.config.update(
         {
             # Add your feature's env vars here, e.g.:
