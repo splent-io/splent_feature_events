@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_events"
-version = "0.2.0"
+version = "0.3.0"
 readme = "README.md"
 requires-python = ">=3.13"
 
@@ -46,7 +46,7 @@ docker     = []
 
 [tool.splent.contract.requires]
 features = ["media"]
-env_vars = ["EVENTS_NAV_LABEL"]
+env_vars = ["EVENTS_NAV_LABEL", "EVENTS_SHOW_PAST"]
 signals  = []
 
 [tool.splent.contract.extensible]
