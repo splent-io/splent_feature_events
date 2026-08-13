@@ -1,4 +1,5 @@
 import re
+from datetime import date, datetime
 
 from flask import (
     abort,
@@ -14,6 +15,7 @@ from splent_io.splent_feature_events import events_bp
 from splent_io.splent_feature_events.models import Event
 from splent_framework.db import db
 from splent_framework.services.service_locator import service_proxy
+from splent_framework.settings.settings_schema import get_config
 
 events_service = service_proxy("EventsService")
 
@@ -21,9 +23,34 @@ events_service = service_proxy("EventsService")
 # =====================================================================
 # PUBLIC
 # =====================================================================
+def _today():
+    """The site's calendar day. The stored datetimes are naive Europe/Madrid,
+    so today is anchored there; without tz data the container clock is close
+    enough."""
+    try:
+        from zoneinfo import ZoneInfo
+
+        return datetime.now(ZoneInfo("Europe/Madrid")).date()
+    except Exception:
+        return date.today()
+
+
+def _is_past(event, today):
+    """An event is past when the last day it occupies is before today.
+    Events without a date never age out."""
+    last = event.ends_at or event.starts_at
+    return last is not None and last.date() < today
+
+
 @events_bp.route("/events", methods=["GET"])
 def index():
     events = events_service.list_published()
+    # Whether yesterday's programme still belongs on the page is editorial,
+    # so it is read at request time through the declarative settings (panel
+    # value first, EVENTS_SHOW_PAST second, on by default).
+    if not get_config("events").get("show_past", True):
+        today = _today()
+        events = [e for e in events if not _is_past(e, today)]
     return render_template("events/list.html", events=events)
 
 
@@ -102,8 +129,6 @@ def _parse_dt(value):
     value = (value or "").strip()
     if not value:
         return None
-    from datetime import datetime
-
     for fmt in ("%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M"):
         try:
             return datetime.strptime(value, fmt)

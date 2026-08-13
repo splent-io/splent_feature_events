@@ -15,7 +15,11 @@ def inject_config(app):
     app.config.setdefault("EVENTS_NAV_LABEL", os.getenv("EVENTS_NAV_LABEL", "").strip())
     app.config.update(
         {
-            # Add your feature's env vars here, e.g.:
-            # "MY_VAR": os.getenv("MY_VAR", "default_value"),
+            # Keep past events on the public list. An unset or empty value
+            # keeps them, so a blank line in a .env cannot silently trim a
+            # public page. Also admin-editable in the settings panel, which
+            # wins at request time.
+            "EVENTS_SHOW_PAST": os.getenv("EVENTS_SHOW_PAST", "").strip().lower()
+            not in ("0", "false", "no"),
         }
     )

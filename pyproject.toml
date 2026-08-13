@@ -63,3 +63,6 @@ routes    = false
 [tool.splent.config]
 # Main-nav label. Empty keeps the default "Events".
 EVENTS_NAV_LABEL = ""
+# Keep past events on the public list. Also admin-editable in the settings
+# panel, which wins at request time.
+EVENTS_SHOW_PAST = true
