@@ -27,6 +27,10 @@ cli_version = "1.11.0"
 # Do not edit manually — re-run `splent feature:contract --write` to refresh.
 # Preserved across refreshes: description, category, tags, env, and
 # requires.features_manual (dependencies invisible to static analysis).
+[tool.splent.config]
+# Main-nav label. Empty keeps the default "Events".
+EVENTS_NAV_LABEL = ""
+
 [tool.splent.contract]
 description = "Events (talks, workshops, competitions and ceremonies) with public list/detail and admin CRUD"
 archetype = "full"

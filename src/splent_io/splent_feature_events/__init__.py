@@ -14,7 +14,8 @@ def init_feature(app):
     # and hooks.py) — the WordPress-plugin pattern — instead of the generic
     # admin resource, so it does not call register_admin_resource.
     register_service(app, "EventsService", EventsService)
-    register_nav_item(key="events", label="Events", href="/events", order=10)
+    label = app.config.get("EVENTS_NAV_LABEL", "") or "Events"
+    register_nav_item(key="events", label=label, href="/events", order=10)
     # Public event-detail stylesheet (token-driven; styled by the active skin).
     register_asset(
         "css", "events.assets", order=100, subfolder="css", filename="events.css"
