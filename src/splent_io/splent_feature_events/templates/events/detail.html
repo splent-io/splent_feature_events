@@ -3,7 +3,7 @@
 {% block title %}{{ event.title }} — {{ SPLENT_APP }}{% endblock %}
 
 {% block hero %}
-    {{ render_block('hero', eyebrow=event.kind, title=event.title, subtitle=event.summary) }}
+    {{ render_block('hero', eyebrow=_(event.kind), title=event.title, subtitle=event.summary) }}
 {% endblock %}
 
 {% block content %}
@@ -25,7 +25,7 @@
                 <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
             </svg>
             <span class="event-meta__label">{{ _('When') }}</span>
-            <span class="event-meta__value">{{ event.starts_at.strftime('%A %d %B, %H:%M') }}</span>
+            <span class="event-meta__value">{{ event.starts_at | datetimeformat(_('EEEE d MMMM, HH:mm')) }}</span>
         </li>
         {% endif %}
         {% if event.speaker %}
@@ -34,7 +34,11 @@
                 <path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/>
             </svg>
             <span class="event-meta__label">{{ _('Speaker') }}</span>
+            {% if speaker_profile %}
+            <a class="event-meta__value" href="{{ speaker_profile.public_url }}">{{ event.speaker }}</a>
+            {% else %}
             <span class="event-meta__value">{{ event.speaker }}</span>
+            {% endif %}
         </li>
         {% endif %}
     </ul>

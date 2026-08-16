@@ -32,6 +32,13 @@ def init_feature(app):
                 "label": "Show past events",
                 "help": "Keep events whose day has passed on the public list. Off hides them once they are over.",
             },
+            {
+                "key": "home_count",
+                "type": "int",
+                "default": "3",
+                "label": "Events on the homepage",
+                "help": "How many upcoming events the homepage section shows. Zero hides the section.",
+            },
         ],
         icon="calendar",
     )

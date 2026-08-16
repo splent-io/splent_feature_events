@@ -1,6 +1,18 @@
-from flask import request, url_for
+"""Template hooks for splent_feature_events.
+
+* ``layout.authenticated_sidebar``: admin sidebar link to the events screen.
+* ``home.section``: the next events on the homepage. The shell (public) knows
+  nothing about events; this feature contributes its own section, and the
+  section disappears with the feature, which is the SPL variability showing
+  in the UI.
+"""
+
+from flask import render_template, request, url_for
+from markupsafe import Markup
 
 from splent_framework.hooks.template_hooks import register_template_hook
+from splent_framework.services.service_locator import service_proxy
+from splent_framework.settings.settings_schema import get_config
 
 
 def events_admin_link():
@@ -20,4 +32,30 @@ def events_admin_link():
     )
 
 
+def events_home_section():
+    """The next few events, on the homepage only.
+
+    Upcoming means not finished yet, so the section never announces last
+    year's programme as what comes next. How many to show is admin-editable
+    (settings panel, "Events on the homepage"); zero hides the section.
+    Renders nothing when there is nothing upcoming, so the slot collapses.
+    """
+    if request.endpoint != "public.index":
+        return ""
+    try:
+        limit = int(get_config("events").get("home_count", 3) or 0)
+    except (TypeError, ValueError):
+        limit = 3
+    if limit <= 0:
+        return ""
+    try:
+        events = service_proxy("EventsService").list_upcoming(limit=limit)
+    except Exception:
+        return ""
+    if not events:
+        return ""
+    return Markup(render_template("events/hooks/home_section.html", events=events))
+
+
 register_template_hook("layout.authenticated_sidebar", events_admin_link)
+register_template_hook("home.section", events_home_section, order=20)

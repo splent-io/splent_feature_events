@@ -1,5 +1,5 @@
 import re
-from datetime import date, datetime
+from datetime import datetime
 
 from flask import (
     abort,
@@ -23,25 +23,6 @@ events_service = service_proxy("EventsService")
 # =====================================================================
 # PUBLIC
 # =====================================================================
-def _today():
-    """The site's calendar day. The stored datetimes are naive Europe/Madrid,
-    so today is anchored there; without tz data the container clock is close
-    enough."""
-    try:
-        from zoneinfo import ZoneInfo
-
-        return datetime.now(ZoneInfo("Europe/Madrid")).date()
-    except Exception:
-        return date.today()
-
-
-def _is_past(event, today):
-    """An event is past when the last day it occupies is before today.
-    Events without a date never age out."""
-    last = event.ends_at or event.starts_at
-    return last is not None and last.date() < today
-
-
 @events_bp.route("/events", methods=["GET"])
 def index():
     events = events_service.list_published()
@@ -49,8 +30,8 @@ def index():
     # so it is read at request time through the declarative settings (panel
     # value first, EVENTS_SHOW_PAST second, on by default).
     if not get_config("events").get("show_past", True):
-        today = _today()
-        events = [e for e in events if not _is_past(e, today)]
+        today = events_service.today()
+        events = [e for e in events if not events_service.is_past(e, today)]
     return render_template("events/list.html", events=events)
 
 
@@ -59,14 +40,18 @@ def detail(slug):
     event = events_service.get_by_slug(slug)
     if event is None:
         abort(404)
-    return render_template("events/detail.html", event=event)
+    return render_template(
+        "events/detail.html",
+        event=event,
+        speaker_profile=events_service.speaker_profile(event),
+    )
 
 
 # =====================================================================
 # ADMIN — domain-specific management (the "plugin" screen)
 # =====================================================================
 # Known kinds shown first in the grouped list and offered in the form.
-KNOWN_KINDS = ["talk", "workshop", "competition", "ceremony"]
+from splent_io.splent_feature_events.kinds import KNOWN_KINDS  # noqa: E402
 
 
 def _slugify(value):
@@ -109,20 +94,38 @@ def _known_groups():
 
 
 def _form_to_data(form):
-    return {
-        "title": (form.get("title") or "").strip(),
-        "kind": (form.get("kind") or "talk").strip() or "talk",
-        "summary": (form.get("summary") or "").strip(),
-        "description": (form.get("description") or "").strip(),
-        "speaker": (form.get("speaker") or "").strip(),
-        "room": (form.get("room") or "").strip(),
-        "starts_at": _parse_dt(form.get("starts_at")),
-        "ends_at": _parse_dt(form.get("ends_at")),
-        "image": (form.get("image") or "").strip(),
-        "link": (form.get("link") or "").strip(),
-        "order": int(form.get("order") or 0),
-        "published": bool(form.get("published")),
-    }
+    """Map the submitted form to the Event columns.
+
+    Iterates the model's columns so the admin form adapts automatically to
+    whatever fields the model exposes, including the ones a refinement layers
+    on (the editions feature adds ``edition_id``). Only columns present in
+    the form are set; checkboxes are read by presence.
+    """
+    data = {}
+    for col in Event.__table__.columns:
+        name = col.name
+        if name in ("id", "slug"):
+            continue
+        ctype = col.type
+        if isinstance(ctype, db.Boolean):
+            data[name] = name in form
+        elif name in form:
+            raw = form.get(name)
+            if isinstance(ctype, db.DateTime):
+                data[name] = _parse_dt(raw)
+            elif isinstance(ctype, db.Integer):
+                raw = (raw or "").strip()
+                if raw:
+                    data[name] = int(raw)
+                elif col.default is not None and col.default.is_scalar:
+                    data[name] = col.default.arg
+                else:
+                    data[name] = None
+            else:
+                data[name] = (raw or "").strip()
+    data["kind"] = data.get("kind") or "talk"
+    data.setdefault("title", "")
+    return data
 
 
 def _parse_dt(value):

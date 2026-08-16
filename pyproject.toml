@@ -38,7 +38,7 @@ routes     = ["/admin/events", "/admin/events/<int:event_id>/delete", "/admin/ev
 blueprints = []
 models     = ["Event"]
 commands   = ["hello"]
-hooks      = ["layout.authenticated_sidebar"]
+hooks      = ["home.section", "layout.authenticated_sidebar"]
 services   = ["EventsService"]
 signals    = []
 translations = ["en", "es"]
@@ -46,14 +46,15 @@ docker     = []
 
 [tool.splent.contract.requires]
 features = ["media"]
+features_optional = ["team"]
 env_vars = ["EVENTS_NAV_LABEL", "EVENTS_SHOW_PAST"]
 signals  = []
 
 [tool.splent.contract.extensible]
 services  = ["EventsService"]
-templates = ["events/admin/form.html", "events/admin/list.html", "events/detail.html", "events/index.html", "events/list.html"]
+templates = ["events/admin/form.html", "events/admin/list.html", "events/detail.html", "events/hooks/home_section.html", "events/index.html", "events/list.html"]
 models    = ["Event"]
-hooks     = ["layout.authenticated_sidebar"]
+hooks     = ["home.section", "layout.authenticated_sidebar"]
 routes    = false
 
 # ── Feature Contract (auto-generated) ────────────────────────────────────────
@@ -66,3 +67,6 @@ EVENTS_NAV_LABEL = ""
 # Keep past events on the public list. Also admin-editable in the settings
 # panel, which wins at request time.
 EVENTS_SHOW_PAST = true
+# How many upcoming events the homepage section shows. Zero hides the
+# section. Also admin-editable in the settings panel, which wins.
+EVENTS_HOME_COUNT = 3

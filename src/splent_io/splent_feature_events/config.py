@@ -21,5 +21,16 @@ def inject_config(app):
             # wins at request time.
             "EVENTS_SHOW_PAST": os.getenv("EVENTS_SHOW_PAST", "").strip().lower()
             not in ("0", "false", "no"),
+            # How many upcoming events the homepage section shows; 0 hides
+            # it. Also admin-editable in the settings panel, which wins.
+            "EVENTS_HOME_COUNT": _int_env("EVENTS_HOME_COUNT", 3),
         }
     )
+
+
+def _int_env(name, default):
+    raw = os.getenv(name, "").strip()
+    try:
+        return int(raw) if raw else default
+    except ValueError:
+        return default
