@@ -1,3 +1,11 @@
+{#- Admin list of events, grouped by kind.
+
+   Slots for features that build on events:
+     events.admin.list.actions     header buttons beside "+ Add event"
+                                   (render_template_hooks)
+     events.admin.list.event_meta  called per row, hook(e), at the end of
+                                   the event's meta line
+-#}
 {% extends "base_template.html" %}
 
 {% block title %}Events{% endblock %}
@@ -8,7 +16,15 @@
         <h1 class="h3 mb-0">Events</h1>
         <p class="text-muted mb-0">Manage events and their kinds.</p>
     </div>
+    {% set extra_actions = render_template_hooks("events.admin.list.actions") %}
+    {% if extra_actions %}
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('events.admin_new') }}" class="btn btn-primary">+ Add event</a>
+        {{ extra_actions }}
+    </div>
+    {% else %}
     <a href="{{ url_for('events.admin_new') }}" class="btn btn-primary">+ Add event</a>
+    {% endif %}
 </div>
 
 {% with messages = get_flashed_messages(with_categories=true) %}
@@ -42,6 +58,7 @@
                             {% if e.starts_at %}{{ e.starts_at.strftime('%Y-%m-%d %H:%M') }}{% endif %}
                             {% if e.room %} · {{ e.room }}{% endif %}
                             {% if e.speaker %} · {{ e.speaker }}{% endif %}
+                            {% for hook in get_template_hooks("events.admin.list.event_meta") %}{{ (hook(e) or "") | safe }}{% endfor %}
                         </div>
                     </td>
                     <td style="width:240px">

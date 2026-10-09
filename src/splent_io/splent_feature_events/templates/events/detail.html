@@ -1,3 +1,9 @@
+{#- Public page of one event.
+
+   Slot for features that build on events:
+     events.detail.before_meta  called per event, hook(event), above the
+                                meta row (room, time, speaker)
+-#}
 {% extends "public_base.html" %}
 
 {% block title %}{{ event.title }} — {{ SPLENT_APP }}{% endblock %}
@@ -8,6 +14,9 @@
 
 {% block content %}
 <article class="container section event-detail">
+    {% for hook in get_template_hooks("events.detail.before_meta") %}
+    {{ (hook(event) or "") | safe }}
+    {% endfor %}
     {% if event.room or event.starts_at or event.speaker %}
     <ul class="event-meta">
         {% if event.room %}

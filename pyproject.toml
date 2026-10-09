@@ -35,7 +35,7 @@ archetype = "full"
 
 [tool.splent.contract.provides]
 routes     = ["/admin/events", "/admin/events/<int:event_id>/delete", "/admin/events/<int:event_id>/edit", "/admin/events/<int:event_id>/move", "/admin/events/new", "/events", "/events/<slug>"]
-blueprints = []
+blueprints = ["events_bp"]
 models     = ["Event"]
 commands   = ["hello"]
 hooks      = ["home.section", "layout.authenticated_sidebar"]
@@ -54,8 +54,8 @@ signals  = []
 services  = ["EventsService"]
 templates = ["events/admin/form.html", "events/admin/list.html", "events/detail.html", "events/hooks/home_section.html", "events/index.html", "events/list.html"]
 models    = ["Event"]
-hooks     = ["home.section", "layout.authenticated_sidebar"]
-routes    = false
+hooks     = ["events.admin.form.fields", "events.admin.list.actions", "events.admin.list.event_meta", "events.detail.before_meta", "events.list.content", "events.list.hero", "events.list.title", "home.section", "layout.authenticated_sidebar"]
+routes    = true
 
 # ── Feature Contract (auto-generated) ────────────────────────────────────────
 # Do not edit manually — re-run `splent feature:contract --write` to refresh.

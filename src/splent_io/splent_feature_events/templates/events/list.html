@@ -1,13 +1,33 @@
+{#- Public list of events.
+
+   Three fallback slots let a feature that builds on events reshape the page
+   without copying this template. Each one is rendered with
+   render_template_hooks; while nobody contributes (or every callback returns
+   an empty string) the built-in markup below renders unchanged.
+
+     events.list.title    the page heading in <title>; the site name is kept
+     events.list.hero     the whole hero
+     events.list.content  the whole content block
+-#}
 {% extends "public_base.html" %}
 
-{% block title %}{{ _('Events') }} — {{ SPLENT_APP }}{% endblock %}
+{% block title %}{% set contributed_title = render_template_hooks("events.list.title") %}{% if contributed_title %}{{ contributed_title }}{% else %}{{ _('Events') }}{% endif %} — {{ SPLENT_APP }}{% endblock %}
 
 {% block hero %}
+    {% set contributed_hero = render_template_hooks("events.list.hero") %}
+    {% if contributed_hero %}
+    {{ contributed_hero }}
+    {% else %}
     {{ render_block('hero', eyebrow=_('Programme'), title=_('Events'),
                     subtitle=_('Talks, workshops and competitions.')) }}
+    {% endif %}
 {% endblock %}
 
 {% block content %}
+{% set contributed_content = render_template_hooks("events.list.content") %}
+{% if contributed_content %}
+{{ contributed_content }}
+{% else %}
 <div class="container section">
     <div class="card-grid">
         {% for e in events %}
@@ -25,4 +45,5 @@
         {% endfor %}
     </div>
 </div>
+{% endif %}
 {% endblock %}

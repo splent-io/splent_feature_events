@@ -1,3 +1,9 @@
+{#- Admin form to add or edit an event.
+
+   Slot for features that build on events:
+     events.admin.form.fields  called with hook(event), where event is None
+                               on create; extra fields after Kind
+-#}
 {% extends "base_template.html" %}
 
 {% block title %}{{ 'Edit event' if event else 'Add event' }}{% endblock %}
@@ -22,6 +28,9 @@
                 <datalist id="known-groups">{% for g in known_groups %}<option value="{{ g }}">{% endfor %}</datalist>
                 <div class="form-text">Type a new name to create a new kind.</div>
             </div>
+            {% for hook in get_template_hooks("events.admin.form.fields") %}
+            {{ (hook(event) or "") | safe }}
+            {% endfor %}
             <div class="col-md-6">
                 <label class="form-label">Speaker</label>
                 <input name="speaker" class="form-control" value="{{ event.speaker if event else '' }}">
