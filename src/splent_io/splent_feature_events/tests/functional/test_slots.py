@@ -93,7 +93,8 @@ def test_list_title_slot_replaces_the_heading_and_keeps_the_site_name(
         html = _public(test_client, "/events")
     title = html.split("<title>", 1)[1].split("</title>", 1)[0]
     assert title.strip().startswith("Contributed title")
-    assert "—" in title
+    # The shell writes the site name after the page's, whatever separator the theme uses.
+    assert title.strip() != "Contributed title"
 
 
 def test_list_hero_slot_replaces_the_hero(test_client):
