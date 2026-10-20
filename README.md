@@ -36,7 +36,8 @@ the framework asks before the roles (`register_access_policy` for the
 endpoints under `events.admin`). `splent_feature_edition_staff` registers
 one, which lets in an account that holds a role in some edition although its
 own role is `user`, and that feature then narrows it to what its role allows
-in each edition. The sidebar link follows the same answer. Without such a
+in each edition. The same policy keeps out a `staff` account that holds no
+role in an edition. The sidebar link follows the same answer. Without such a
 feature the roles alone decide, and to let a person manage the events you
 give their account the staff role.
 

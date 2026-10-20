@@ -6,10 +6,12 @@ everyone. Staff and admins get in, a plain account gets 403 and an anonymous
 visitor is sent to log in.
 
 Another feature may narrow these screens further before the view runs, in a
-before_request hook (edition_staff does, per edition, and refuses an account
-without a role in some edition). The tests over HTTP see the product as a
-visitor does. The tests of the screen's own gate dispatch the view without
-those hooks, so they check this feature's decorator in any product.
+before_request hook, or decide for them through an access policy
+(edition_staff does both, per edition, and keeps out a staff account without
+a role in some edition). The tests over HTTP see the product as a visitor
+does. The tests of the screen's own gate and of the sidebar link dispatch the
+view without those hooks and with no other feature's policy registered, so
+they check this feature's decorator in any product.
 """
 
 import re
@@ -19,6 +21,7 @@ from flask_login import login_user
 from werkzeug.exceptions import Forbidden
 
 from splent_framework.db import db
+from splent_framework.decorators import decorators
 from splent_io.splent_feature_auth.models import User
 from splent_io.splent_feature_auth.repositories import UserRepository
 from splent_io.splent_feature_events.models import Event
@@ -76,6 +79,14 @@ def _call(test_client, method, rule):
     return test_client.get(url)
 
 
+@pytest.fixture
+def own_rules_only(monkeypatch):
+    """No access policy another feature registered is asked, only this
+    feature's roles. The registry belongs to the process, so a product that
+    installs edition_staff has its policy in place for every test."""
+    monkeypatch.setattr(decorators, "_policies", {})
+
+
 def _own_gate(test_client, role, method, rule):
     """What the view answers when no other feature's hook runs before it."""
     app = test_client.application
@@ -121,6 +132,7 @@ def test_an_admin_gets_in(test_client, endpoint):
         assert "login" not in response.headers["Location"]
 
 
+@pytest.mark.usefixtures("own_rules_only")
 @pytest.mark.parametrize("endpoint", ADMIN_ENDPOINTS, ids=_ids)
 def test_the_screen_refuses_a_plain_account_itself(test_client, endpoint):
     method, rule, _ = endpoint
@@ -128,6 +140,7 @@ def test_the_screen_refuses_a_plain_account_itself(test_client, endpoint):
     assert _titles(test_client) == [ORIGINAL_TITLE]
 
 
+@pytest.mark.usefixtures("own_rules_only")
 @pytest.mark.parametrize("role", ["staff", "admin"])
 @pytest.mark.parametrize("endpoint", ADMIN_ENDPOINTS, ids=_ids)
 def test_the_screen_lets_a_panel_account_in(test_client, endpoint, role):
@@ -145,6 +158,7 @@ def test_every_admin_route_is_listed(test_app):
     assert served == {(method, rule) for method, rule, _ in ADMIN_ENDPOINTS}
 
 
+@pytest.mark.usefixtures("own_rules_only")
 @pytest.mark.parametrize(
     "role, shown", [("user", False), ("staff", True), ("admin", True)]
 )
