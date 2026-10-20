@@ -21,7 +21,6 @@ from flask_login import login_user
 from werkzeug.exceptions import Forbidden
 
 from splent_framework.db import db
-from splent_framework.decorators import decorators
 from splent_io.splent_feature_auth.models import User
 from splent_io.splent_feature_auth.repositories import UserRepository
 from splent_io.splent_feature_events.models import Event
@@ -79,14 +78,6 @@ def _call(test_client, method, rule):
     return test_client.get(url)
 
 
-@pytest.fixture
-def own_rules_only(monkeypatch):
-    """No access policy another feature registered is asked, only this
-    feature's roles. The registry belongs to the process, so a product that
-    installs edition_staff has its policy in place for every test."""
-    monkeypatch.setattr(decorators, "_policies", {})
-
-
 def _own_gate(test_client, role, method, rule):
     """What the view answers when no other feature's hook runs before it."""
     app = test_client.application
@@ -132,7 +123,7 @@ def test_an_admin_gets_in(test_client, endpoint):
         assert "login" not in response.headers["Location"]
 
 
-@pytest.mark.usefixtures("own_rules_only")
+@pytest.mark.usefixtures("no_access_policies")
 @pytest.mark.parametrize("endpoint", ADMIN_ENDPOINTS, ids=_ids)
 def test_the_screen_refuses_a_plain_account_itself(test_client, endpoint):
     method, rule, _ = endpoint
@@ -140,7 +131,7 @@ def test_the_screen_refuses_a_plain_account_itself(test_client, endpoint):
     assert _titles(test_client) == [ORIGINAL_TITLE]
 
 
-@pytest.mark.usefixtures("own_rules_only")
+@pytest.mark.usefixtures("no_access_policies")
 @pytest.mark.parametrize("role", ["staff", "admin"])
 @pytest.mark.parametrize("endpoint", ADMIN_ENDPOINTS, ids=_ids)
 def test_the_screen_lets_a_panel_account_in(test_client, endpoint, role):
@@ -158,7 +149,7 @@ def test_every_admin_route_is_listed(test_app):
     assert served == {(method, rule) for method, rule, _ in ADMIN_ENDPOINTS}
 
 
-@pytest.mark.usefixtures("own_rules_only")
+@pytest.mark.usefixtures("no_access_policies")
 @pytest.mark.parametrize(
     "role, shown", [("user", False), ("staff", True), ("admin", True)]
 )
