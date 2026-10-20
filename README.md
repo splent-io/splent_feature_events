@@ -1,0 +1,71 @@
+# splent_feature_events
+
+The `events` feature of a [SPLENT](https://splent.io) product line.
+
+A SPLENT feature is a Python package that a product composes with others.
+Its models, routes, services, templates and hooks are registered when the
+product starts. What this feature provides and requires is listed in the
+`[tool.splent.contract]` section of `pyproject.toml`, which
+`splent feature:contract --write` keeps in sync with the source.
+
+## What it does
+
+Talks, workshops, competitions, ceremonies and any other kind of activity a
+product invents. `/events` lists the published events and `/events/<slug>`
+shows one. The home page gets the next few events through the
+`home.section` hook. Whether past events stay on the list and how many the
+home page shows are settings of the panel.
+
+The panel manages the events at `/admin/events`, where they are added,
+edited, moved to another kind and deleted.
+
+Other features add to these pages through the slots this one opens
+(`events.list.*`, `events.detail.before_meta`, `events.admin.*`) instead of
+copying its templates.
+
+## Access
+
+The screens under `/admin/events` open for the accounts whose role is
+`admin` or `staff`, the same pair the admin dashboard lets in. Any other
+signed-in account gets 403 and does not see the Events link in the sidebar,
+and an anonymous visitor is sent to log in. The public pages stay open to
+everyone.
+
+Another feature can decide for these screens through an access policy, which
+the framework asks before the roles (`register_access_policy` for the
+endpoints under `events.admin`). `splent_feature_edition_staff` registers
+one, which lets in an account that holds a role in some edition although its
+own role is `user`, and that feature then narrows it to what its role allows
+in each edition. The sidebar link follows the same answer. Without such a
+feature the roles alone decide, and to let a person manage the events you
+give their account the staff role.
+
+```bash
+splent feature:auth set-role someone@example.com staff
+```
+
+With `splent_feature_edition_staff` installed, give the person a role in an
+edition instead (see that feature).
+
+## Use it in a product
+
+```bash
+splent feature:add splent_feature_events
+```
+
+## Develop
+
+```bash
+splent feature:test splent_feature_events
+splent feature:contract splent_feature_events
+```
+
+## Release
+
+```bash
+splent feature:release splent_feature_events --dry-run --bump patch
+splent feature:release splent_feature_events
+```
+
+The first command rehearses the release and changes nothing. The second
+publishes it to the git forge and to PyPI, and a PyPI version is permanent.

@@ -1,6 +1,7 @@
 """Template hooks for splent_feature_events.
 
-* ``layout.authenticated_sidebar``: admin sidebar link to the events screen.
+* ``layout.authenticated_sidebar``: admin sidebar link to the events screen,
+  for the accounts the screen lets in.
 * ``home.section``: the next events on the homepage. The shell (public) knows
   nothing about events; this feature contributes its own section, and the
   section disappears with the feature, which is the SPL variability showing
@@ -10,13 +11,21 @@
 from flask import render_template, request, url_for
 from markupsafe import Markup
 
+from splent_framework.decorators.decorators import has_role
 from splent_framework.hooks.template_hooks import register_template_hook
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.settings.settings_schema import get_config
+from splent_io.splent_feature_events.routes import PANEL_ROLES
 
 
 def events_admin_link():
-    """Sidebar entry for the Events management screen (the WP-plugin pattern)."""
+    """Sidebar entry for the Events management screen (the WP-plugin pattern).
+
+    Drawn for the accounts the screen lets in. Asking with the endpoint the
+    link opens makes it follow an access policy another feature registers.
+    """
+    if not has_role(*PANEL_ROLES, endpoint="events.admin_index"):
+        return ""
     active = (
         "active"
         if request.endpoint and request.endpoint.startswith("events.admin")

@@ -56,7 +56,7 @@ def _public(test_client, path):
 
 @pytest.fixture
 def admin_client(test_client):
-    """The test client signed in, which is all the events admin screens ask."""
+    """The test client signed in as an admin, a role the events admin lets in."""
     auth = pytest.importorskip("splent_io.splent_feature_auth.models")
     app = test_client.application
     with app.app_context():

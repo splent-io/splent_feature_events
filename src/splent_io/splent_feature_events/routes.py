@@ -9,13 +9,16 @@ from flask import (
     request,
     url_for,
 )
-from flask_login import login_required
 
 from splent_io.splent_feature_events import events_bp
 from splent_io.splent_feature_events.models import Event
 from splent_framework.db import db
+from splent_framework.decorators.decorators import role_required
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.settings.settings_schema import get_config
+
+# Only the panel's accounts manage events (the admin dashboard's roles).
+PANEL_ROLES = ("admin", "staff")
 
 events_service = service_proxy("EventsService")
 
@@ -141,7 +144,7 @@ def _parse_dt(value):
 
 
 @events_bp.route("/admin/events", methods=["GET"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_index():
     return render_template(
         "events/admin/list.html",
@@ -151,7 +154,7 @@ def admin_index():
 
 
 @events_bp.route("/admin/events/new", methods=["GET", "POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_new():
     if request.method == "POST":
         data = _form_to_data(request.form)
@@ -169,7 +172,7 @@ def admin_new():
 
 
 @events_bp.route("/admin/events/<int:event_id>/edit", methods=["GET", "POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_edit(event_id):
     event = Event.query.get_or_404(event_id)
     if request.method == "POST":
@@ -190,7 +193,7 @@ def admin_edit(event_id):
 
 
 @events_bp.route("/admin/events/<int:event_id>/move", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_move(event_id):
     event = Event.query.get_or_404(event_id)
     new_group = (request.form.get("group") or "").strip()
@@ -202,7 +205,7 @@ def admin_move(event_id):
 
 
 @events_bp.route("/admin/events/<int:event_id>/delete", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_delete(event_id):
     event = Event.query.get_or_404(event_id)
     title = event.title
