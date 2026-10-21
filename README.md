@@ -16,6 +16,10 @@ shows one. The home page gets the next few events through the
 `home.section` hook. Whether past events stay on the list and how many the
 home page shows are settings of the panel.
 
+The description of an event is stored HTML, and the event page renders it
+with the framework's `rich_text` filter, which keeps the formatting and
+drops scripts, event handlers and `javascript:` links.
+
 The panel manages the events at `/admin/events`, where they are added,
 edited, moved to another kind and deleted.
 

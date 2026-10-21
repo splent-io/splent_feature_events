@@ -57,7 +57,9 @@
     <img class="event-detail__image" src="{{ event.image }}" alt="">
     {% endif %}
 
-    <div class="prose">{{ event.description | safe }}</div>
+    {# The description is stored HTML, so it goes through rich_text, which
+        keeps the formatting and drops scripts, handlers and unsafe links. #}
+    <div class="prose">{{ event.description | rich_text }}</div>
 
     {% if event.link %}
     <p class="event-detail__actions"><a class="btn btn-primary" href="{{ event.link }}">{{ _('More info') }}</a></p>
