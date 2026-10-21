@@ -67,6 +67,13 @@ splent feature:auth set-role someone@example.com staff
 With `splent_feature_edition_staff` installed, give the person a role in an
 edition instead (see that feature).
 
+Every button of the events list is drawn only when `has_role`, asked with
+the endpoint it opens, says yes. Move, Edit and delete on the row of an
+event ask with `view_args={"event_id": ...}` for that event, as the screen's
+own gate does. So an access policy that closes one of those screens to an
+account, for every event or for one, hides its button too, and no button
+answers 403.
+
 ## Use it in a product
 
 ```bash

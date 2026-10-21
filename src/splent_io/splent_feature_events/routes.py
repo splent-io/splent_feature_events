@@ -207,6 +207,21 @@ def _refused(event, errors):
     return _form(event, typed=request.form), 400
 
 
+def _may(endpoint, event=None):
+    """Whether the account may open *endpoint*, for *event* when given.
+
+    Asked as role_required asks it, with the endpoint, so an access policy
+    another feature registers for that screen answers here too, and the
+    event in view_args lets that policy answer for each row of the list.
+    A button is then offered to exactly the accounts its screen lets in.
+    """
+    return has_role(
+        *PANEL_ROLES,
+        endpoint=endpoint,
+        view_args={"event_id": event.id} if event is not None else None,
+    )
+
+
 @events_bp.route("/admin/events", methods=["GET"])
 @role_required(*PANEL_ROLES)
 def admin_index():
@@ -214,6 +229,8 @@ def admin_index():
         "events/admin/list.html",
         groups=_ordered_groups(),
         known_groups=_known_groups(),
+        may_add=_may("events.admin_new"),
+        may=_may,
     )
 
 
