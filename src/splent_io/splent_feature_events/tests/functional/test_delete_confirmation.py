@@ -1,13 +1,18 @@
 """The delete button asks for confirmation with the event's title intact.
 
-The title goes into the inline script of the button's form as JSON, so a
-quote, a double quote or a closing script tag in it stays part of the text
-the browser shows and cannot end the string and run the rest as code.
+The question is translated, and the title goes into it escaped. striptags
+gives the plain text back and tojson writes it into the inline script of
+the button's form as JSON, so a quote, a double quote or a closing script
+tag in the title stays part of the text the browser shows and cannot end
+the string and run the rest as code.
 """
 
 import json
 import re
 from html.parser import HTMLParser
+
+import pytest
+from flask_babel import gettext
 
 from splent_framework.db import db
 from splent_io.splent_feature_auth.repositories import UserRepository
@@ -30,7 +35,9 @@ class _Confirmations(HTMLParser):
             self.scripts[attrs.get("action")] = attrs["onsubmit"]
 
 
-def test_a_quote_in_the_title_does_not_break_the_confirmation(test_client):
+def _question(test_client, locale=None):
+    """What the delete button of an event titled TITLE asks, in *locale*
+    when given, read back from its confirm() argument as one JSON string."""
     app = test_client.application
     with app.app_context():
         admin = UserRepository().create(
@@ -46,6 +53,8 @@ def test_a_quote_in_the_title_does_not_break_the_confirmation(test_client):
     with test_client.session_transaction() as session:
         session["_user_id"] = str(admin_id)
         session["_fresh"] = True
+        if locale:
+            session["locale"] = locale
     response = test_client.get("/admin/events")
     assert response.status_code == 200
     page = _Confirmations()
@@ -53,5 +62,22 @@ def test_a_quote_in_the_title_does_not_break_the_confirmation(test_client):
     script = page.scripts[f"/admin/events/{event_id}/delete"]
     match = re.fullmatch(r"return confirm\((.*)\)", script)
     assert match, script
+    return json.loads(match.group(1))
+
+
+def test_a_quote_in_the_title_does_not_break_the_confirmation(test_client):
+    question = _question(test_client)
+    with test_client.application.test_request_context():
+        expected = gettext("Remove %(title)s?", title=TITLE)
     # One string literal, which holds the whole title and nothing else.
-    assert json.loads(match.group(1)) == f"Remove {TITLE}?"
+    assert question == expected
+    assert TITLE in question
+
+
+def test_the_question_is_in_spanish_for_a_spanish_reader(test_client):
+    supported = test_client.application.config.get("BABEL_SUPPORTED_LOCALES", [])
+    if isinstance(supported, str):
+        supported = supported.split(",")
+    if "es" not in [code.strip() for code in supported]:
+        pytest.skip("the product under test does not offer Spanish")
+    assert _question(test_client, "es") == f"¿Quitar {TITLE}?"

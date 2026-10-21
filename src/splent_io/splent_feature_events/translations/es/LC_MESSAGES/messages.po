@@ -107,3 +107,8 @@ msgstr "La dirección de la imagen tiene que empezar por http:// o https://, o s
 #: src/splent_io/splent_feature_events/routes.py:181
 msgid "The link address must start with http://, https:// or mailto:, or be a path on this site."
 msgstr "La dirección del enlace tiene que empezar por http://, https:// o mailto:, o ser una ruta de este sitio."
+
+#: src/splent_io/splent_feature_events/templates/events/admin/list.html:89
+#, python-format
+msgid "Remove %(title)s?"
+msgstr "¿Quitar %(title)s?"
