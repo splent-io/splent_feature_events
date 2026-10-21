@@ -14,7 +14,7 @@ from flask_babel import gettext as _
 from splent_io.splent_feature_events import events_bp
 from splent_io.splent_feature_events.models import Event
 from splent_framework.db import db
-from splent_framework.decorators.decorators import role_required
+from splent_framework.decorators.decorators import has_role, role_required
 from splent_framework.rich_text import is_safe_url
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.settings.settings_schema import get_config
@@ -43,8 +43,22 @@ def index():
 @events_bp.route("/events/<slug>", methods=["GET"])
 def detail(slug):
     event = events_service.get_by_slug(slug)
-    if event is None:
+    # A draft stays off the public site, as on the list. The accounts that
+    # open the panel's event screens still open it here to check it before
+    # publishing, told that it is one. Asking with the admin endpoint makes
+    # the preview follow an access policy another feature registers for
+    # those screens, and the slug in view_args lets that policy decide for
+    # each event. The notice is flashed for the shell to show, so it stays
+    # when a refinement overrides the detail template.
+    if event is None or not (
+        event.published
+        or has_role(
+            *PANEL_ROLES, endpoint="events.admin_index", view_args={"slug": slug}
+        )
+    ):
         abort(404)
+    if not event.published:
+        flash(_("This event is a draft and is not visible to the public."), "warning")
     return render_template(
         "events/detail.html",
         event=event,

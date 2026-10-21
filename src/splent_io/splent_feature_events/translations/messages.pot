@@ -97,6 +97,10 @@ msgstr ""
 msgid "See all events"
 msgstr ""
 
+#: src/splent_io/splent_feature_events/routes.py:61
+msgid "This event is a draft and is not visible to the public."
+msgstr ""
+
 #: src/splent_io/splent_feature_events/routes.py:174
 msgid "The image address must start with http:// or https://, or be a path on this site."
 msgstr ""

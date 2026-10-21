@@ -16,6 +16,13 @@ shows one. The home page gets the next few events through the
 `home.section` hook. Whether past events stay on the list and how many the
 home page shows are settings of the panel.
 
+A draft, an event that is not published, stays off the list and the home
+page, and its page answers 404 to everyone but the accounts that open the
+panel's event screens, who see it with a notice that it is a draft and not
+visible to the public. The page asks `has_role` with
+`endpoint="events.admin_index"` and the slug in `view_args`, so an access
+policy registered for those screens decides the preview of each event too.
+
 The description of an event is stored HTML, and the event page renders it
 with the framework's `rich_text` filter, which keeps the formatting and
 drops scripts, event handlers and `javascript:` links.
@@ -41,7 +48,7 @@ The screens under `/admin/events` open for the accounts whose role is
 `admin` or `staff`, the same pair the admin dashboard lets in. Any other
 signed-in account gets 403 and does not see the Events link in the sidebar,
 and an anonymous visitor is sent to log in. The public pages stay open to
-everyone.
+everyone, but for the page of a draft, which the same accounts preview.
 
 Another feature can decide for these screens through an access policy, which
 the framework asks before the roles (`register_access_policy` for the
