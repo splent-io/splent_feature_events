@@ -20,6 +20,14 @@ The description of an event is stored HTML, and the event page renders it
 with the framework's `rich_text` filter, which keeps the formatting and
 drops scripts, event handlers and `javascript:` links.
 
+The image and the link of an event are addresses typed in the panel, which
+the pages put in an `src` and in the `href` of the "More info" button. The
+form refuses an address that is not `http://`, `https://`, `mailto:` or a
+path on the site, `javascript:` and `data:` among them, with the reason
+above the form and what was typed still in it, and saves nothing. The pages
+draw both through the framework's `safe_url` filter, so an address stored
+before the form checked it points nowhere instead of running.
+
 The panel manages the events at `/admin/events`, where they are added,
 edited, moved to another kind and deleted.
 

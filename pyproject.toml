@@ -12,8 +12,10 @@ license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
     # Access policies, which let another feature admit more accounts to the
-    # admin screens than their roles do, and the rich_text filter, which
-    # renders the stored description, live in the framework since 1.20.0.
+    # admin screens than their roles do, the rich_text filter, which
+    # renders the stored description, and is_safe_url with the safe_url
+    # filter, which keep the stored addresses out of script, live in the
+    # framework since 1.20.0.
     "splent_framework>=1.20.0",
 ]
 

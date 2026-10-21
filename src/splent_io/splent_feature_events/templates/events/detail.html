@@ -53,8 +53,11 @@
     </ul>
     {% endif %}
 
+    {#- The image and the link are addresses typed in the panel, so they go
+        through safe_url, which leaves a javascript: or data: address
+        stored before the form refused one pointing nowhere. -#}
     {% if event.image %}
-    <img class="event-detail__image" src="{{ event.image }}" alt="">
+    <img class="event-detail__image" src="{{ event.image | safe_url }}" alt="">
     {% endif %}
 
     {# The description is stored HTML, so it goes through rich_text, which
@@ -62,7 +65,7 @@
     <div class="prose">{{ event.description | rich_text }}</div>
 
     {% if event.link %}
-    <p class="event-detail__actions"><a class="btn btn-primary" href="{{ event.link }}">{{ _('More info') }}</a></p>
+    <p class="event-detail__actions"><a class="btn btn-primary" href="{{ event.link | safe_url }}">{{ _('More info') }}</a></p>
     {% endif %}
 
     <p><a class="event-detail__back" href="{{ url_for('events.index') }}">← {{ _('Back to events') }}</a></p>

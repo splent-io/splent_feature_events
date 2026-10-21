@@ -32,7 +32,7 @@
     <div class="card-grid">
         {% for e in events %}
         <a class="card" href="{{ url_for('events.detail', slug=e.slug) }}">
-            {% if e.image %}<img class="card__img" src="{{ e.image }}" alt="">{% endif %}
+            {% if e.image %}<img class="card__img" src="{{ e.image | safe_url }}" alt="">{% endif %}
             <span class="badge">{{ _(e.kind) }}</span>
             <h3 class="card__title">{{ e.title }}</h3>
             {% if e.summary %}<p class="card__text">{{ e.summary }}</p>{% endif %}

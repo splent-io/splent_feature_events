@@ -9,11 +9,13 @@ from flask import (
     request,
     url_for,
 )
+from flask_babel import gettext as _
 
 from splent_io.splent_feature_events import events_bp
 from splent_io.splent_feature_events.models import Event
 from splent_framework.db import db
 from splent_framework.decorators.decorators import role_required
+from splent_framework.rich_text import is_safe_url
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.settings.settings_schema import get_config
 
@@ -143,6 +145,54 @@ def _parse_dt(value):
     return None
 
 
+def _address_errors(data):
+    """Why the addresses among *data*, the form's values, cannot be stored.
+
+    The image goes into the src of an img and the link into the href of
+    the event page's "More info" button, so each must be an address
+    is_safe_url accepts: http, https, mailto or a path on this site. A
+    javascript: or data: address would run in the browser of whoever opens
+    the page or clicks the button.
+    """
+    errors = []
+    if not is_safe_url(data.get("image")):
+        errors.append(
+            _(
+                "The image address must start with http:// or https://, or be a "
+                "path on this site."
+            )
+        )
+    if not is_safe_url(data.get("link")):
+        errors.append(
+            _(
+                "The link address must start with http://, https:// or mailto:, "
+                "or be a path on this site."
+            )
+        )
+    return errors
+
+
+def _form(event, typed=None):
+    """The form adding an event, or editing *event* when given, filled from
+    *typed*, what a refused save sent, when given, and otherwise from what
+    is stored."""
+    return render_template(
+        "events/admin/form.html",
+        event=event,
+        known_groups=_known_groups(),
+        typed=typed,
+    )
+
+
+def _refused(event, errors):
+    """The form again, for a save that changed nothing: *errors* flashed
+    above it and what was typed still in it, so nothing has to be typed a
+    second time."""
+    for error in errors:
+        flash(error, "danger")
+    return _form(event, typed=request.form), 400
+
+
 @events_bp.route("/admin/events", methods=["GET"])
 @role_required(*PANEL_ROLES)
 def admin_index():
@@ -161,14 +211,15 @@ def admin_new():
         if not data["title"]:
             flash("Title is required.", "danger")
             return redirect(url_for("events.admin_new"))
+        errors = _address_errors(data)
+        if errors:
+            return _refused(None, errors)
         data["slug"] = _unique_slug(data["title"])
         db.session.add(Event(**data))
         db.session.commit()
         flash(f"Added {data['title']}.", "success")
         return redirect(url_for("events.admin_index"))
-    return render_template(
-        "events/admin/form.html", event=None, known_groups=_known_groups()
-    )
+    return _form(None)
 
 
 @events_bp.route("/admin/events/<int:event_id>/edit", methods=["GET", "POST"])
@@ -180,6 +231,11 @@ def admin_edit(event_id):
         if not data["title"]:
             flash("Title is required.", "danger")
             return redirect(url_for("events.admin_edit", event_id=event_id))
+        # Checked before anything changes, so a refused address leaves the
+        # whole event as it was.
+        errors = _address_errors(data)
+        if errors:
+            return _refused(event, errors)
         if data["title"] != event.title:
             data["slug"] = _unique_slug(data["title"], exclude_id=event.id)
         for key, value in data.items():
@@ -187,9 +243,7 @@ def admin_edit(event_id):
         db.session.commit()
         flash(f"Updated {event.title}.", "success")
         return redirect(url_for("events.admin_index"))
-    return render_template(
-        "events/admin/form.html", event=event, known_groups=_known_groups()
-    )
+    return _form(event)
 
 
 @events_bp.route("/admin/events/<int:event_id>/move", methods=["POST"])

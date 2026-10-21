@@ -97,3 +97,10 @@ msgstr ""
 msgid "See all events"
 msgstr ""
 
+#: src/splent_io/splent_feature_events/routes.py:174
+msgid "The image address must start with http:// or https://, or be a path on this site."
+msgstr ""
+
+#: src/splent_io/splent_feature_events/routes.py:181
+msgid "The link address must start with http://, https:// or mailto:, or be a path on this site."
+msgstr ""

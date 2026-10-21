@@ -46,7 +46,7 @@
                 <tr>
                     <td style="width:52px">
                         {% if e.image %}
-                        <img src="{{ e.image }}" alt="" style="width:38px;height:38px;border-radius:6px;object-fit:cover">
+                        <img src="{{ e.image | safe_url }}" alt="" style="width:38px;height:38px;border-radius:6px;object-fit:cover">
                         {% else %}
                         <span class="d-inline-flex align-items-center justify-content-center bg-light text-muted" style="width:38px;height:38px;border-radius:6px">{{ e.title[:1] | upper }}</span>
                         {% endif %}
