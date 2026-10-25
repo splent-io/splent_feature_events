@@ -11,11 +11,6 @@ license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
-    # Access policies, which let another feature admit more accounts to the
-    # admin screens than their roles do, the rich_text filter, which
-    # renders the stored description, and is_safe_url with the safe_url
-    # filter, which keep the stored addresses out of script, live in the
-    # framework since 1.20.0.
     "splent_framework>=1.20.0",
 ]
 
@@ -30,13 +25,6 @@ exclude = ["*.tests", "*.tests.*"]
 [tool.splent]
 cli_version = "1.11.0"
 
-# ── Feature Contract (auto-generated) ────────────────────────────────────────
-# Run `splent feature:contract --write` to refresh it from the source.
-# A refresh keeps description, category, tags, env,
-# requires.features_manual (dependencies invisible to static analysis),
-# requires.features_optional (what the scan infers is added to it)
-# and provides.routes_manual (routes built from configuration at
-# registration time, which have no literal path to find in source).
 [tool.splent.contract]
 description = "Events (talks, workshops, competitions and ceremonies) with public list/detail and admin CRUD"
 archetype = "full"
@@ -68,10 +56,6 @@ models    = ["Event"]
 hooks     = ["events.admin.form.fields", "events.admin.list.actions", "events.admin.list.event_meta", "events.detail.before_meta", "events.list.content", "events.list.hero", "events.list.title", "home.section", "layout.authenticated_sidebar"]
 routes    = true
 
-# ── Feature Contract (auto-generated) ────────────────────────────────────────
-# Do not edit manually — re-run `splent feature:contract --write` to refresh.
-# Preserved across refreshes: description, category, tags, env, and
-# requires.features_manual (dependencies invisible to static analysis).
 [tool.splent.config]
 # Main-nav label. Empty keeps the default "Events".
 EVENTS_NAV_LABEL = ""
