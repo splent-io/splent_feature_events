@@ -1,14 +1,11 @@
 """The delete button asks for confirmation with the event's title intact.
 
-The question is translated, and the title goes into it escaped. striptags
-gives the plain text back and tojson writes it into the inline script of
-the button's form as JSON, so a quote, a double quote or a closing script
-tag in the title stays part of the text the browser shows and cannot end
-the string and run the rest as code.
+The question is translated, and the title goes into it escaped, in the
+form's data-confirm, which the framework's script reads as text: a quote,
+a double quote or a closing script tag in the title stays part of the text
+the browser shows, and there is no inline script for it to break out of.
 """
 
-import json
-import re
 from html.parser import HTMLParser
 
 import pytest
@@ -22,22 +19,26 @@ TITLE = """Ada's "first" talk </script><script>alert(1)</script>"""
 
 
 class _Confirmations(HTMLParser):
-    """The onsubmit script of each form, by where the form leads, as the
-    browser reads it once the attribute is unescaped."""
+    """The data-confirm question of each form, by where the form leads, as
+    the browser reads it once the attribute is unescaped, and whether any
+    form still carries an inline onsubmit."""
 
     def __init__(self):
         super().__init__()
-        self.scripts = {}
+        self.questions = {}
+        self.inline = False
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag == "form" and attrs.get("onsubmit"):
-            self.scripts[attrs.get("action")] = attrs["onsubmit"]
+        if tag == "form":
+            self.inline = self.inline or bool(attrs.get("onsubmit"))
+            if attrs.get("data-confirm"):
+                self.questions[attrs.get("action")] = attrs["data-confirm"]
 
 
 def _question(test_client, locale=None):
     """What the delete button of an event titled TITLE asks, in *locale*
-    when given, read back from its confirm() argument as one JSON string."""
+    when given, read back from the form's data-confirm."""
     app = test_client.application
     with app.app_context():
         admin = UserRepository().create(
@@ -59,10 +60,8 @@ def _question(test_client, locale=None):
     assert response.status_code == 200
     page = _Confirmations()
     page.feed(response.get_data(as_text=True))
-    script = page.scripts[f"/admin/events/{event_id}/delete"]
-    match = re.fullmatch(r"return confirm\((.*)\)", script)
-    assert match, script
-    return json.loads(match.group(1))
+    assert not page.inline
+    return page.questions[f"/admin/events/{event_id}/delete"]
 
 
 def test_a_quote_in_the_title_does_not_break_the_confirmation(test_client):

@@ -5,6 +5,7 @@
                                 meta row (room, time, speaker)
 -#}
 {% extends "public_base.html" %}
+{% set meta_description = (event.summary or event.description) | summary %}
 
 {% block title %}{{ event.title }} — {{ SPLENT_APP }}{% endblock %}
 

@@ -1,9 +1,10 @@
 import re
-from datetime import date, datetime
+from datetime import date
 
 from splent_io.splent_feature_events.repositories import EventsRepository
 from splent_framework.services.BaseService import BaseService
 from splent_framework.services.service_locator import service_proxy
+from splent_framework.site import local_today
 
 
 class EventsService(BaseService):
@@ -13,15 +14,9 @@ class EventsService(BaseService):
     # ── Calendar helpers ────────────────────────────────────────────────
     @staticmethod
     def today() -> date:
-        """The site's calendar day. Stored datetimes are naive Europe/Madrid,
-        so today is anchored there; without tz data the container clock is
-        close enough."""
-        try:
-            from zoneinfo import ZoneInfo
-
-            return datetime.now(ZoneInfo("Europe/Madrid")).date()
-        except Exception:
-            return date.today()
+        """The site's calendar day. Stored datetimes are naive in the site's
+        time zone (TIMEZONE), so today is anchored there."""
+        return local_today()
 
     @staticmethod
     def is_past(event, today: date | None = None) -> bool:

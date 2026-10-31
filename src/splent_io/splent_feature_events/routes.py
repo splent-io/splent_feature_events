@@ -1,8 +1,6 @@
-import re
 from datetime import datetime
 
 from flask import (
-    abort,
     flash,
     redirect,
     render_template,
@@ -13,6 +11,7 @@ from flask_babel import gettext as _
 
 from splent_io.splent_feature_events import events_bp
 from splent_io.splent_feature_events.models import Event
+from splent_framework.content import public_or_preview, unique_slug
 from splent_framework.db import db
 from splent_framework.decorators.decorators import has_role, role_required
 from splent_framework.rich_text import is_safe_url
@@ -50,15 +49,14 @@ def detail(slug):
     # those screens, and the slug in view_args lets that policy decide for
     # each event. The notice is flashed for the shell to show, so it stays
     # when a refinement overrides the detail template.
-    if event is None or not (
-        event.published
-        or has_role(
-            *PANEL_ROLES, endpoint="events.admin_index", view_args={"slug": slug}
-        )
-    ):
-        abort(404)
-    if not event.published:
-        flash(_("This event is a draft and is not visible to the public."), "warning")
+    public_or_preview(
+        event,
+        event is not None and event.published,
+        endpoint="events.admin_index",
+        view_args={"slug": slug},
+        notice=_("This event is a draft and is not visible to the public."),
+        roles=PANEL_ROLES,
+    )
     return render_template(
         "events/detail.html",
         event=event,
@@ -73,21 +71,8 @@ def detail(slug):
 from splent_io.splent_feature_events.kinds import KNOWN_KINDS  # noqa: E402
 
 
-def _slugify(value):
-    base = re.sub(r"[^a-z0-9]+", "-", (value or "").lower()).strip("-")
-    return base or "event"
-
-
 def _unique_slug(title, exclude_id=None):
-    base = _slugify(title)
-    slug, i = base, 2
-    while True:
-        q = Event.query.filter_by(slug=slug)
-        if exclude_id:
-            q = q.filter(Event.id != exclude_id)
-        if not q.first():
-            return slug
-        slug, i = f"{base}-{i}", i + 1
+    return unique_slug(Event, title, exclude_id, fallback="event")
 
 
 def _ordered_groups():
