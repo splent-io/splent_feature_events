@@ -15,11 +15,10 @@ from splent_framework.content import public_or_preview, unique_slug
 from splent_framework.db import db
 from splent_framework.decorators.decorators import has_role, role_required
 from splent_framework.rich_text import is_safe_url
+from splent_framework.roles import PANEL_ROLES
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.settings.settings_schema import get_config
 
-# Only the panel's accounts manage events (the admin dashboard's roles).
-PANEL_ROLES = ("admin", "staff")
 
 events_service = service_proxy("EventsService")
 
@@ -225,7 +224,7 @@ def admin_new():
     if request.method == "POST":
         data = _form_to_data(request.form)
         if not data["title"]:
-            flash("Title is required.", "danger")
+            flash(_("Title is required."), "danger")
             return redirect(url_for("events.admin_new"))
         errors = _address_errors(data)
         if errors:
@@ -245,7 +244,7 @@ def admin_edit(event_id):
     if request.method == "POST":
         data = _form_to_data(request.form)
         if not data["title"]:
-            flash("Title is required.", "danger")
+            flash(_("Title is required."), "danger")
             return redirect(url_for("events.admin_edit", event_id=event_id))
         # Checked before anything changes, so a refused address leaves the
         # whole event as it was.

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  splent_feature_events\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-08-16 15:49+0000\n"
+"POT-Creation-Date: 2026-10-31 18:15+0000\n"
 "PO-Revision-Date: 2026-06-28 00:00+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -48,45 +48,77 @@ msgstr "mentoría"
 msgid "activity"
 msgstr "actividad"
 
-#: src/splent_io/splent_feature_events/templates/events/detail.html:18
+#: src/splent_io/splent_feature_events/routes.py:56
+msgid "This event is a draft and is not visible to the public."
+msgstr "Este evento es un borrador y no es visible para el público."
+
+#: src/splent_io/splent_feature_events/routes.py:159
+msgid ""
+"The image address must start with http:// or https://, or be a path on "
+"this site."
+msgstr ""
+"La dirección de la imagen tiene que empezar por http:// o https://, o ser"
+" una ruta de este sitio."
+
+#: src/splent_io/splent_feature_events/routes.py:166
+msgid ""
+"The link address must start with http://, https:// or mailto:, or be a "
+"path on this site."
+msgstr ""
+"La dirección del enlace tiene que empezar por http://, https:// o "
+"mailto:, o ser una ruta de este sitio."
+
+#: src/splent_io/splent_feature_events/routes.py:227
+#: src/splent_io/splent_feature_events/routes.py:247
+msgid "Title is required."
+msgstr "El título es obligatorio."
+
+#: src/splent_io/splent_feature_events/templates/events/detail.html:28
 msgid "Room"
 msgstr "Sala"
 
-#: src/splent_io/splent_feature_events/templates/events/detail.html:27
+#: src/splent_io/splent_feature_events/templates/events/detail.html:37
 msgid "When"
 msgstr "Cuándo"
 
-#: src/splent_io/splent_feature_events/templates/events/detail.html:28
+#: src/splent_io/splent_feature_events/templates/events/detail.html:38
 msgid "EEEE d MMMM, HH:mm"
 msgstr "EEEE d 'de' MMMM, HH:mm"
 
-#: src/splent_io/splent_feature_events/templates/events/detail.html:36
+#: src/splent_io/splent_feature_events/templates/events/detail.html:46
 msgid "Speaker"
 msgstr "Ponente"
 
-#: src/splent_io/splent_feature_events/templates/events/detail.html:54
+#: src/splent_io/splent_feature_events/templates/events/detail.html:69
 msgid "More info"
 msgstr "Más información"
 
-#: src/splent_io/splent_feature_events/templates/events/detail.html:57
+#: src/splent_io/splent_feature_events/templates/events/detail.html:72
 msgid "Back to events"
 msgstr "Volver a eventos"
 
-#: src/splent_io/splent_feature_events/templates/events/list.html:6
-msgid "Programme"
-msgstr "Programa"
-
-#: src/splent_io/splent_feature_events/templates/events/list.html:6
+#: src/splent_io/splent_feature_events/templates/events/list.html:14
+#: src/splent_io/splent_feature_events/templates/events/list.html:21
 msgid "Events"
 msgstr "Eventos"
 
-#: src/splent_io/splent_feature_events/templates/events/list.html:7
+#: src/splent_io/splent_feature_events/templates/events/list.html:21
+msgid "Programme"
+msgstr "Programa"
+
+#: src/splent_io/splent_feature_events/templates/events/list.html:22
 msgid "Talks, workshops and competitions."
 msgstr "Charlas, talleres y competiciones."
 
-#: src/splent_io/splent_feature_events/templates/events/list.html:24
+#: src/splent_io/splent_feature_events/templates/events/list.html:44
 msgid "No events yet."
 msgstr "Aún no hay eventos."
+
+#: src/splent_io/splent_feature_events/templates/events/admin/list.html:89
+#: src/splent_io/splent_feature_events/tests/functional/test_delete_confirmation.py:70
+#, python-format
+msgid "Remove %(title)s?"
+msgstr "¿Quitar %(title)s?"
 
 #: src/splent_io/splent_feature_events/templates/events/hooks/home_section.html:5
 msgid "Upcoming events"
@@ -96,19 +128,3 @@ msgstr "Próximos eventos"
 msgid "See all events"
 msgstr "Ver todos los eventos"
 
-#: src/splent_io/splent_feature_events/routes.py:61
-msgid "This event is a draft and is not visible to the public."
-msgstr "Este evento es un borrador y no es visible para el público."
-
-#: src/splent_io/splent_feature_events/routes.py:174
-msgid "The image address must start with http:// or https://, or be a path on this site."
-msgstr "La dirección de la imagen tiene que empezar por http:// o https://, o ser una ruta de este sitio."
-
-#: src/splent_io/splent_feature_events/routes.py:181
-msgid "The link address must start with http://, https:// or mailto:, or be a path on this site."
-msgstr "La dirección del enlace tiene que empezar por http://, https:// o mailto:, o ser una ruta de este sitio."
-
-#: src/splent_io/splent_feature_events/templates/events/admin/list.html:89
-#, python-format
-msgid "Remove %(title)s?"
-msgstr "¿Quitar %(title)s?"
