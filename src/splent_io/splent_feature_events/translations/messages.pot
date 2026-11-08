@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-08-16 15:49+0000\n"
+"POT-Creation-Date: 2026-10-31 18:15+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -49,44 +49,72 @@ msgstr ""
 msgid "activity"
 msgstr ""
 
-#: src/splent_io/splent_feature_events/templates/events/detail.html:18
-msgid "Room"
+#: src/splent_io/splent_feature_events/routes.py:56
+msgid "This event is a draft and is not visible to the public."
 msgstr ""
 
-#: src/splent_io/splent_feature_events/templates/events/detail.html:27
-msgid "When"
+#: src/splent_io/splent_feature_events/routes.py:159
+msgid ""
+"The image address must start with http:// or https://, or be a path on "
+"this site."
+msgstr ""
+
+#: src/splent_io/splent_feature_events/routes.py:166
+msgid ""
+"The link address must start with http://, https:// or mailto:, or be a "
+"path on this site."
+msgstr ""
+
+#: src/splent_io/splent_feature_events/routes.py:227
+#: src/splent_io/splent_feature_events/routes.py:247
+msgid "Title is required."
 msgstr ""
 
 #: src/splent_io/splent_feature_events/templates/events/detail.html:28
+msgid "Room"
+msgstr ""
+
+#: src/splent_io/splent_feature_events/templates/events/detail.html:37
+msgid "When"
+msgstr ""
+
+#: src/splent_io/splent_feature_events/templates/events/detail.html:38
 msgid "EEEE d MMMM, HH:mm"
 msgstr ""
 
-#: src/splent_io/splent_feature_events/templates/events/detail.html:36
+#: src/splent_io/splent_feature_events/templates/events/detail.html:46
 msgid "Speaker"
 msgstr ""
 
-#: src/splent_io/splent_feature_events/templates/events/detail.html:54
+#: src/splent_io/splent_feature_events/templates/events/detail.html:69
 msgid "More info"
 msgstr ""
 
-#: src/splent_io/splent_feature_events/templates/events/detail.html:57
+#: src/splent_io/splent_feature_events/templates/events/detail.html:72
 msgid "Back to events"
 msgstr ""
 
-#: src/splent_io/splent_feature_events/templates/events/list.html:6
-msgid "Programme"
-msgstr ""
-
-#: src/splent_io/splent_feature_events/templates/events/list.html:6
+#: src/splent_io/splent_feature_events/templates/events/list.html:14
+#: src/splent_io/splent_feature_events/templates/events/list.html:21
 msgid "Events"
 msgstr ""
 
-#: src/splent_io/splent_feature_events/templates/events/list.html:7
+#: src/splent_io/splent_feature_events/templates/events/list.html:21
+msgid "Programme"
+msgstr ""
+
+#: src/splent_io/splent_feature_events/templates/events/list.html:22
 msgid "Talks, workshops and competitions."
 msgstr ""
 
-#: src/splent_io/splent_feature_events/templates/events/list.html:24
+#: src/splent_io/splent_feature_events/templates/events/list.html:44
 msgid "No events yet."
+msgstr ""
+
+#: src/splent_io/splent_feature_events/templates/events/admin/list.html:89
+#: src/splent_io/splent_feature_events/tests/functional/test_delete_confirmation.py:70
+#, python-format
+msgid "Remove %(title)s?"
 msgstr ""
 
 #: src/splent_io/splent_feature_events/templates/events/hooks/home_section.html:5
@@ -97,19 +125,3 @@ msgstr ""
 msgid "See all events"
 msgstr ""
 
-#: src/splent_io/splent_feature_events/routes.py:61
-msgid "This event is a draft and is not visible to the public."
-msgstr ""
-
-#: src/splent_io/splent_feature_events/routes.py:174
-msgid "The image address must start with http:// or https://, or be a path on this site."
-msgstr ""
-
-#: src/splent_io/splent_feature_events/routes.py:181
-msgid "The link address must start with http://, https:// or mailto:, or be a path on this site."
-msgstr ""
-
-#: src/splent_io/splent_feature_events/templates/events/admin/list.html:89
-#, python-format
-msgid "Remove %(title)s?"
-msgstr ""
