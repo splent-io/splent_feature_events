@@ -68,11 +68,6 @@ msgstr ""
 "La dirección del enlace tiene que empezar por http://, https:// o "
 "mailto:, o ser una ruta de este sitio."
 
-#: src/splent_io/splent_feature_events/routes.py:227
-#: src/splent_io/splent_feature_events/routes.py:247
-msgid "Title is required."
-msgstr "El título es obligatorio."
-
 #: src/splent_io/splent_feature_events/templates/events/detail.html:28
 msgid "Room"
 msgstr "Sala"
@@ -127,4 +122,3 @@ msgstr "Próximos eventos"
 #: src/splent_io/splent_feature_events/templates/events/hooks/home_section.html:19
 msgid "See all events"
 msgstr "Ver todos los eventos"
-

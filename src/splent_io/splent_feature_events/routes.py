@@ -1,18 +1,13 @@
 from datetime import datetime
 
-from flask import (
-    flash,
-    redirect,
-    render_template,
-    request,
-    url_for,
-)
+from flask import render_template
 from flask_babel import gettext as _
 
 from splent_io.splent_feature_events import events_bp
+from splent_io.splent_feature_events.kinds import KNOWN_KINDS
 from splent_io.splent_feature_events.models import Event
-from splent_framework.content import public_or_preview, unique_slug
-from splent_framework.db import db
+from splent_framework.admin import Panel
+from splent_framework.content import public_or_preview
 from splent_framework.decorators.decorators import has_role, role_required
 from splent_framework.rich_text import is_safe_url
 from splent_framework.roles import PANEL_ROLES
@@ -66,83 +61,6 @@ def detail(slug):
 # =====================================================================
 # ADMIN — domain-specific management (the "plugin" screen)
 # =====================================================================
-# Known kinds shown first in the grouped list and offered in the form.
-from splent_io.splent_feature_events.kinds import KNOWN_KINDS  # noqa: E402
-
-
-def _unique_slug(title, exclude_id=None):
-    return unique_slug(Event, title, exclude_id, fallback="event")
-
-
-def _ordered_groups():
-    """All events (incl. drafts) grouped by kind; known kinds first, extras after."""
-    grouped = {}
-    for e in Event.query.order_by(
-        Event.order.asc(), Event.starts_at.asc(), Event.title.asc()
-    ).all():
-        grouped.setdefault(e.kind or "talk", []).append(e)
-    ordered = {g: grouped.pop(g) for g in KNOWN_KINDS if g in grouped}
-    ordered.update(grouped)
-    return ordered
-
-
-def _known_groups():
-    existing = [g[0] for g in db.session.query(Event.kind).distinct().all() if g[0]]
-    seen, out = set(), []
-    for g in KNOWN_KINDS + existing:
-        if g and g not in seen:
-            seen.add(g)
-            out.append(g)
-    return out
-
-
-def _form_to_data(form):
-    """Map the submitted form to the Event columns.
-
-    Iterates the model's columns so the admin form adapts automatically to
-    whatever fields the model exposes, including the ones a refinement layers
-    on (the editions feature adds ``edition_id``). Only columns present in
-    the form are set; checkboxes are read by presence.
-    """
-    data = {}
-    for col in Event.__table__.columns:
-        name = col.name
-        if name in ("id", "slug"):
-            continue
-        ctype = col.type
-        if isinstance(ctype, db.Boolean):
-            data[name] = name in form
-        elif name in form:
-            raw = form.get(name)
-            if isinstance(ctype, db.DateTime):
-                data[name] = _parse_dt(raw)
-            elif isinstance(ctype, db.Integer):
-                raw = (raw or "").strip()
-                if raw:
-                    data[name] = int(raw)
-                elif col.default is not None and col.default.is_scalar:
-                    data[name] = col.default.arg
-                else:
-                    data[name] = None
-            else:
-                data[name] = (raw or "").strip()
-    data["kind"] = data.get("kind") or "talk"
-    data.setdefault("title", "")
-    return data
-
-
-def _parse_dt(value):
-    value = (value or "").strip()
-    if not value:
-        return None
-    for fmt in ("%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M"):
-        try:
-            return datetime.strptime(value, fmt)
-        except ValueError:
-            continue
-    return None
-
-
 def _address_errors(data):
     """Why the addresses among *data*, the form's values, cannot be stored.
 
@@ -170,27 +88,6 @@ def _address_errors(data):
     return errors
 
 
-def _form(event, typed=None):
-    """The form adding an event, or editing *event* when given, filled from
-    *typed*, what a refused save sent, when given, and otherwise from what
-    is stored."""
-    return render_template(
-        "events/admin/form.html",
-        event=event,
-        known_groups=_known_groups(),
-        typed=typed,
-    )
-
-
-def _refused(event, errors):
-    """The form again, for a save that changed nothing: *errors* flashed
-    above it and what was typed still in it, so nothing has to be typed a
-    second time."""
-    for error in errors:
-        flash(error, "danger")
-    return _form(event, typed=request.form), 400
-
-
 def _may(endpoint, event=None):
     """Whether the account may open *endpoint*, for *event* when given.
 
@@ -206,79 +103,39 @@ def _may(endpoint, event=None):
     )
 
 
-@events_bp.route("/admin/events", methods=["GET"])
-@role_required(*PANEL_ROLES)
+panel = Panel(
+    events_bp,
+    Event,
+    order=("order", "starts_at", "title"),
+    group="kind",
+    groups=KNOWN_KINDS,
+    check=_address_errors,
+    # An event keeps the time on the venue's wall, as it was typed.
+    moment=datetime.fromisoformat,
+)
+admin = events_bp.group("/admin/events", role_required(*PANEL_ROLES))
+
+
+@admin.get("")
 def admin_index():
-    return render_template(
-        "events/admin/list.html",
-        groups=_ordered_groups(),
-        known_groups=_known_groups(),
-        may_add=_may("events.admin_new"),
-        may=_may,
-    )
+    return panel.index(may_add=_may("events.admin_new"), may=_may)
 
 
-@events_bp.route("/admin/events/new", methods=["GET", "POST"])
-@role_required(*PANEL_ROLES)
+@admin.route("/new", methods=["GET", "POST"])
 def admin_new():
-    if request.method == "POST":
-        data = _form_to_data(request.form)
-        if not data["title"]:
-            flash(_("Title is required."), "danger")
-            return redirect(url_for("events.admin_new"))
-        errors = _address_errors(data)
-        if errors:
-            return _refused(None, errors)
-        data["slug"] = _unique_slug(data["title"])
-        db.session.add(Event(**data))
-        db.session.commit()
-        flash(f"Added {data['title']}.", "success")
-        return redirect(url_for("events.admin_index"))
-    return _form(None)
+    return panel.new()
 
 
-@events_bp.route("/admin/events/<int:event_id>/edit", methods=["GET", "POST"])
-@role_required(*PANEL_ROLES)
+@admin.route("/<int:event_id>/edit", methods=["GET", "POST"])
 def admin_edit(event_id):
-    event = Event.query.get_or_404(event_id)
-    if request.method == "POST":
-        data = _form_to_data(request.form)
-        if not data["title"]:
-            flash(_("Title is required."), "danger")
-            return redirect(url_for("events.admin_edit", event_id=event_id))
-        # Checked before anything changes, so a refused address leaves the
-        # whole event as it was.
-        errors = _address_errors(data)
-        if errors:
-            return _refused(event, errors)
-        if data["title"] != event.title:
-            data["slug"] = _unique_slug(data["title"], exclude_id=event.id)
-        for key, value in data.items():
-            setattr(event, key, value)
-        db.session.commit()
-        flash(f"Updated {event.title}.", "success")
-        return redirect(url_for("events.admin_index"))
-    return _form(event)
+    return panel.edit(event_id)
 
 
-@events_bp.route("/admin/events/<int:event_id>/move", methods=["POST"])
-@role_required(*PANEL_ROLES)
+@admin.post("/<int:event_id>/move")
 def admin_move(event_id):
-    event = Event.query.get_or_404(event_id)
-    new_group = (request.form.get("group") or "").strip()
-    if new_group and new_group != event.kind:
-        event.kind = new_group
-        db.session.commit()
-        flash(f"Moved {event.title} to {new_group}.", "success")
-    return redirect(url_for("events.admin_index"))
+    return panel.move(event_id)
 
 
-@events_bp.route("/admin/events/<int:event_id>/delete", methods=["POST"])
-@role_required(*PANEL_ROLES)
+@admin.post("/<int:event_id>/delete")
 def admin_delete(event_id):
-    event = Event.query.get_or_404(event_id)
-    title = event.title
-    db.session.delete(event)
-    db.session.commit()
-    flash(f"Removed {title}.", "success")
-    return redirect(url_for("events.admin_index"))
+    return panel.delete(event_id)
