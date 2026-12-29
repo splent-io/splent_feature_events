@@ -34,7 +34,7 @@
         <a class="card" href="{{ url_for('events.detail', slug=e.slug) }}">
             {% if e.image %}<img class="card__img" src="{{ e.image | safe_url }}" alt="">{% endif %}
             <span class="badge">{{ _(e.kind) }}</span>
-            <h3 class="card__title">{{ e.title }}</h3>
+            <h2 class="card__title">{{ e.title }}</h2>
             {% if e.summary %}<p class="card__text">{{ e.summary }}</p>{% endif %}
             {% if e.room or e.starts_at %}
             <p class="card__meta">{{ e.room }}{% if e.starts_at %} · {{ e.starts_at | datetimeformat('d MMM HH:mm') }}{% endif %}</p>

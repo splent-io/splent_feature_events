@@ -122,3 +122,66 @@ msgstr "Próximos eventos"
 #: src/splent_io/splent_feature_events/templates/events/hooks/home_section.html:19
 msgid "See all events"
 msgstr "Ver todos los eventos"
+
+msgid "Add event"
+msgstr "Añadir evento"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Description"
+msgstr "Descripción"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Edit event"
+msgstr "Editar evento"
+
+msgid "Ends at"
+msgstr "Termina"
+
+msgid "Image URL"
+msgstr "Dirección de la imagen"
+
+msgid "Kind"
+msgstr "Tipo"
+
+msgid "Link URL"
+msgstr "URL del enlace"
+
+msgid "Manage events and their kinds."
+msgstr "Los eventos y sus tipos."
+
+msgid "Move"
+msgstr "Mover"
+
+msgid "Move to kind"
+msgstr "Cambiar de tipo"
+
+msgid "Order"
+msgstr "Orden"
+
+msgid "Pick an existing kind or type a new one"
+msgstr "Elige un tipo o escribe uno nuevo"
+
+msgid "Published"
+msgstr "Publicado"
+
+msgid "Save changes"
+msgstr "Guardar cambios"
+
+msgid "Starts at"
+msgstr "Empieza"
+
+msgid "Summary"
+msgstr "Resumen"
+
+msgid "Title"
+msgstr "Título"
+
+msgid "Type a new name to create a new kind."
+msgstr "Escribe un nombre nuevo para crear un tipo."
+
+msgid "draft"
+msgstr "borrador"

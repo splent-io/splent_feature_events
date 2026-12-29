@@ -14,12 +14,12 @@
 
 {%- set values = submitted or event %}
 
-{% block title %}{{ 'Edit event' if event else 'Add event' }}{% endblock %}
+{% block title %}{{ _('Edit event') if event else _('Add event') }}{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-column align-items-start gap-2 mb-4">
-    <h1 class="h3 mb-0">{{ 'Edit event' if event else 'Add event' }}</h1>
-    <a href="{{ url_for('events.admin_index') }}" class="btn btn-outline-secondary">← Back to events</a>
+    <h1 class="h3 mb-0">{{ _('Edit event') if event else _('Add event') }}</h1>
+    <a href="{{ url_for('events.admin_index') }}" class="btn btn-outline-secondary">← {{ _('Back to events') }}</a>
 </div>
 
 {#- A save sent back to the form says why here, since the panel's layout
@@ -31,66 +31,66 @@
     <div class="card-body">
         <div class="row g-3">
             <div class="col-md-8">
-                <label class="form-label">Title *</label>
-                <input name="title" class="form-control" required value="{{ values.title if values else '' }}">
+                <label class="form-label" for="title">{{ _('Title') }} *</label>
+                <input id="title" name="title" class="form-control" required value="{{ values.title if values else '' }}">
             </div>
             <div class="col-md-4">
-                <label class="form-label">Kind</label>
-                <input name="kind" class="form-control" list="known-groups" value="{{ values.kind if values else 'talk' }}" placeholder="Pick an existing kind or type a new one">
+                <label class="form-label" for="kind">{{ _('Kind') }}</label>
+                <input id="kind" name="kind" class="form-control" list="known-groups" value="{{ values.kind if values else 'talk' }}" placeholder="{{ _('Pick an existing kind or type a new one') }}">
                 <datalist id="known-groups">{% for g in known_groups %}<option value="{{ g }}">{% endfor %}</datalist>
-                <div class="form-text">Type a new name to create a new kind.</div>
+                <div class="form-text">{{ _('Type a new name to create a new kind.') }}</div>
             </div>
             {% for hook in get_template_hooks("events.admin.form.fields") %}
             {{ (hook(event) or "") | safe }}
             {% endfor %}
             <div class="col-md-6">
-                <label class="form-label">Speaker</label>
-                <input name="speaker" class="form-control" value="{{ values.speaker if values else '' }}">
+                <label class="form-label" for="speaker">{{ _('Speaker') }}</label>
+                <input id="speaker" name="speaker" class="form-control" value="{{ values.speaker if values else '' }}">
             </div>
             <div class="col-md-6">
-                <label class="form-label">Room</label>
-                <input name="room" class="form-control" value="{{ values.room if values else '' }}">
+                <label class="form-label" for="room">{{ _('Room') }}</label>
+                <input id="room" name="room" class="form-control" value="{{ values.room if values else '' }}">
             </div>
             <div class="col-md-6">
-                <label class="form-label">Starts at</label>
-                <input name="starts_at" type="datetime-local" class="form-control" value="{{ values.starts_at.strftime('%Y-%m-%dT%H:%M') if values and values.starts_at else '' }}">
+                <label class="form-label" for="starts_at">{{ _('Starts at') }}</label>
+                <input id="starts_at" name="starts_at" type="datetime-local" class="form-control" value="{{ values.starts_at.strftime('%Y-%m-%dT%H:%M') if values and values.starts_at else '' }}">
             </div>
             <div class="col-md-6">
-                <label class="form-label">Ends at</label>
-                <input name="ends_at" type="datetime-local" class="form-control" value="{{ values.ends_at.strftime('%Y-%m-%dT%H:%M') if values and values.ends_at else '' }}">
+                <label class="form-label" for="ends_at">{{ _('Ends at') }}</label>
+                <input id="ends_at" name="ends_at" type="datetime-local" class="form-control" value="{{ values.ends_at.strftime('%Y-%m-%dT%H:%M') if values and values.ends_at else '' }}">
             </div>
             <div class="col-12">
-                <label class="form-label">Summary</label>
-                <textarea name="summary" class="form-control" rows="2">{{ values.summary if values else '' }}</textarea>
+                <label class="form-label" for="summary">{{ _('Summary') }}</label>
+                <textarea id="summary" name="summary" class="form-control" rows="2">{{ values.summary if values else '' }}</textarea>
             </div>
             <div class="col-12">
-                <label class="form-label">Description</label>
-                <textarea name="description" class="form-control" rows="5">{{ values.description if values else '' }}</textarea>
+                <label class="form-label" for="description">{{ _('Description') }}</label>
+                <textarea id="description" name="description" class="form-control" rows="5">{{ values.description if values else '' }}</textarea>
             </div>
             <div class="col-md-6">
-                <label class="form-label">Image URL</label>
-                <input name="image" class="form-control" value="{{ values.image if values else '' }}">
+                <label class="form-label" for="image">{{ _('Image URL') }}</label>
+                <input id="image" name="image" class="form-control" value="{{ values.image if values else '' }}">
             </div>
             <div class="col-md-6">
-                <label class="form-label">Link URL</label>
-                <input name="link" type="url" class="form-control" value="{{ values.link if values else '' }}">
+                <label class="form-label" for="link">{{ _('Link URL') }}</label>
+                <input id="link" name="link" type="url" class="form-control" value="{{ values.link if values else '' }}">
             </div>
             <div class="col-md-3">
-                <label class="form-label">Order</label>
-                <input name="order" type="number" class="form-control" value="{{ values.order if values else 0 }}">
+                <label class="form-label" for="order">{{ _('Order') }}</label>
+                <input id="order" name="order" type="number" class="form-control" value="{{ values.order if values else 0 }}">
             </div>
             {%- set published = values.published if values else True %}
             <div class="col-md-3 d-flex align-items-end">
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" name="published" id="published" {{ 'checked' if published else '' }}>
-                    <label class="form-check-label" for="published">Published</label>
+                    <label class="form-check-label" for="published">{{ _('Published') }}</label>
                 </div>
             </div>
         </div>
     </div>
     <div class="card-footer text-end">
-        <a href="{{ url_for('events.admin_index') }}" class="btn btn-link text-muted">Cancel</a>
-        <button class="btn btn-primary" type="submit">{{ 'Save changes' if event else 'Add event' }}</button>
+        <a href="{{ url_for('events.admin_index') }}" class="btn btn-link text-muted">{{ _('Cancel') }}</a>
+        <button class="btn btn-primary" type="submit">{{ _('Save changes') if event else _('Add event') }}</button>
     </div>
 </form>
 {% endblock %}
