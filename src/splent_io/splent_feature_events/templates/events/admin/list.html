@@ -31,11 +31,7 @@
     {% endif %}
 </div>
 
-{% with messages = get_flashed_messages(with_categories=true) %}
-    {% for category, message in messages %}
-        <div class="alert alert-{{ 'danger' if category == 'danger' else 'success' }} py-2">{{ message }}</div>
-    {% endfor %}
-{% endwith %}
+{{ flashes() }}
 
 {% for group, events in groups.items() %}
 <div class="card mb-3">
@@ -86,10 +82,7 @@
                             the title as it is written, and tojson writes it
                             into the script as one string, inside single
                             quotes, so no quote in it can end the string. -#}
-                        <form method="POST" action="{{ url_for('events.admin_delete', event_id=e.id) }}" class="d-inline" data-confirm-tone="danger" data-confirm="{{ _("Remove %(title)s?", title=e.title) | striptags }}">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button class="btn btn-sm btn-outline-danger" type="submit" title="Remove"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
-                        </form>
+                        {{ delete_button(url_for('events.admin_delete', event_id=e.id), e.title) }}
                         {% endif %}
                     </td>
                 </tr>
