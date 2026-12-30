@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta
 
 import pytest
-from flask_babel import gettext
+from flask_babel import force_locale, gettext
 from markupsafe import escape
 
 from splent_framework.db import db
@@ -177,10 +177,12 @@ def test_the_refusal_is_in_spanish_for_a_spanish_reader(test_client):
     )
 
     assert response.status_code == 400
-    assert (
-        "La dirección del enlace tiene que empezar por http://, https:// o "
-        "mailto:, o ser una ruta de este sitio." in response.get_data(as_text=True)
-    )
+    # The words are the catalogue's of the product, where another feature may
+    # have the same text.
+    with test_client.application.test_request_context(), force_locale("es"):
+        refused = gettext(LINK_REFUSED)
+    assert refused != LINK_REFUSED
+    assert str(escape(refused)) in response.get_data(as_text=True)
 
 
 # =====================================================================

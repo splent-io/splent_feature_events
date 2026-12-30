@@ -9,7 +9,7 @@ the browser shows, and there is no inline script for it to break out of.
 from html.parser import HTMLParser
 
 import pytest
-from flask_babel import gettext
+from flask_babel import force_locale, gettext
 
 from splent_framework.db import db
 from splent_io.splent_feature_auth.repositories import UserRepository
@@ -67,7 +67,7 @@ def _question(test_client, locale=None):
 def test_a_quote_in_the_title_does_not_break_the_confirmation(test_client):
     question = _question(test_client)
     with test_client.application.test_request_context():
-        expected = gettext("Remove %(title)s?", title=TITLE)
+        expected = gettext("Remove %(name)s?", name=TITLE)
     # One string literal, which holds the whole title and nothing else.
     assert question == expected
     assert TITLE in question
@@ -79,4 +79,8 @@ def test_the_question_is_in_spanish_for_a_spanish_reader(test_client):
         supported = supported.split(",")
     if "es" not in [code.strip() for code in supported]:
         pytest.skip("the product under test does not offer Spanish")
-    assert _question(test_client, "es") == f"¿Quitar {TITLE}?"
+    # The words are the catalogue's of the product, where another feature may
+    # have the same text.
+    with test_client.application.test_request_context(), force_locale("es"):
+        expected = gettext("Remove %(name)s?", name=TITLE)
+    assert _question(test_client, "es") == expected != f"Remove {TITLE}?"
